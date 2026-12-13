@@ -10,6 +10,7 @@
 --  V1.0.0  18.10.2025 - Initial implementation, Adding Settings to CP Vehicle settings screen
 --  V1.0.1  24.10.2025 - Options to control cruise control and deactivation of automatic steering
 --  V1.0.2  28.03.2026 - Adding option to allow reversing the course
+--  V1.0.3  29.11.2026 - Adapting to latest style checks
 ----------------------------------------------------------------------------------------------------
 CourseplayGpsSettingsUtil = {}
 local CourseplayGpsSettingsUtil_mt = Class(CourseplayGpsSettingsUtil)
@@ -75,7 +76,7 @@ function CourseplayGpsSettingsUtil:CreateSettingsParameters(uniqueID)
 	end
 
 	uniqueID = uniqueID + 1
-	table.insert(parameters, self:CreateSettingsParameter(uniqueID, "AIParameterBooleanSetting" , "cpGpsAllowReverseDirection", false))
+	table.insert(parameters, self:CreateSettingsParameter(uniqueID, "AIParameterBooleanSetting" , "cpGpsAllowReverseDirection", true))
 
 	CourseplayGpsExtension.PrintModLog(3, "%s parameters for settings created.", #parameters)
 	return parameters
@@ -223,32 +224,22 @@ function CourseplayGpsSettingsUtil:CreateSettingsParameter(uniqueID, classType, 
 end
 
 function CourseplayGpsSettingsUtil:GetClassObject(className)
-	local status, classObject = xpcall(
-		function()
-			local parts = string.split(className, ".")
-			local currentTable = _G[parts[1]]
-			if type(currentTable) ~= "table" then
-				return nil
-			end
-			for i = 2, #parts do
-				currentTable = currentTable[parts[i]]
-				if type(currentTable) ~= "table" then
-					return nil
-				end
-			end
-			return currentTable
-		end,
-		function(err)
-			CourseplayGpsExtension.PrintModLog(0, "Error GetClassObject: %s", err)
-			return nil
-		end
-	)
+    local parts = string.split(className, ".")
+    local currentTable = _G[parts[1]]
 
-	if status then
-		return classObject
-	else
-		return nil
-	end
+    if type(currentTable) ~= "table" then
+        return nil
+    end
+
+    for i = 2, #parts do
+        currentTable = currentTable[parts[i]]
+
+        if type(currentTable) ~= "table" then
+            return nil
+        end
+    end
+
+    return currentTable
 end
 
 function CourseplayGpsSettingsUtil:CreateDynamicObject(classType, ...)

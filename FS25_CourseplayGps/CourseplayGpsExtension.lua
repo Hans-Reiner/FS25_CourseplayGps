@@ -103,9 +103,12 @@ function CourseplayGpsExtension:onLoad(savegame)
 		spec.samples = {}
     	local specAS = self["spec_aiAutomaticSteering"]
 		if specAS ~= nil then
-			spec.samples.engage = g_soundManager:loadSampleFromXML(self.xmlFile, "vehicle.ai.automaticSteering.sounds", "engage", self.baseDirectory, self.components, 1, AudioGroup.VEHICLE, self.i3dMappings, self)
-			spec.samples.disengage = g_soundManager:loadSampleFromXML(self.xmlFile, "vehicle.ai.automaticSteering.sounds", "disengage", self.baseDirectory, self.components, 1, AudioGroup.VEHICLE, self.i3dMappings, self)
-			spec.samples.lineEnd = g_soundManager:loadSampleFromXML(self.xmlFile, "vehicle.ai.automaticSteering.sounds", "lineEnd", self.baseDirectory, self.components, 1, AudioGroup.VEHICLE, self.i3dMappings, self)
+			spec.samples.engage = g_soundManager:loadSampleFromXML(self.xmlFile, "vehicle.ai.automaticSteering.sounds", "engage", 
+																	self.baseDirectory, self.components, 1, AudioGroup.VEHICLE, self.i3dMappings, self)
+			spec.samples.disengage = g_soundManager:loadSampleFromXML(self.xmlFile, "vehicle.ai.automaticSteering.sounds", "disengage",
+																	 self.baseDirectory, self.components, 1, AudioGroup.VEHICLE, self.i3dMappings, self)
+			spec.samples.lineEnd = g_soundManager:loadSampleFromXML(self.xmlFile, "vehicle.ai.automaticSteering.sounds", "lineEnd",
+																	 self.baseDirectory, self.components, 1, AudioGroup.VEHICLE, self.i3dMappings, self)
 		end
 	end
 end
@@ -282,12 +285,17 @@ end
 -- Override GPS Status for Dashboard
 function CourseplayGpsExtension:getAIAutomaticSteeringState(superFunc)
 	local spec = self.spec_cpGpsExtension
+	local result
+
 	-- call the original function to do get the AI Steering State
-	local state, result = pcall(superFunc, self)
-	if not (state) then
-		CourseplayGpsExtension.PrintModLog(0, "getAIAutomaticSteeringState: %s", result)
+	if type(superFunc) == "function" then
+        result = superFunc(self)
+		CourseplayGpsExtension.PrintModLog(4, "getAIAutomaticSteeringState: %s", result)
+    end
+
+    if result == nil then
 		result = AIAutomaticSteering.STATE.DISABLED
-	end
+    end
 
 	if spec.GpsActiveAvailable then
 		if result ~= AIAutomaticSteering.STATE.DISABLED and self:getCpSettings().cpGpsDisableGiantsAiSteering:getValue() then
@@ -312,13 +320,18 @@ end
 -- Override GPS Mode for Dashboard
 function CourseplayGpsExtension:getAIModeSelection(superFunc)
 	local spec = self.spec_cpGpsExtension
-	-- call the original function to do get the AI Steering State
-	local state, result = pcall(superFunc, self)
-	if not (state) then
-		CourseplayGpsExtension.PrintModLog(0, "getAIModeSelection: %s", result)
-		result = AIModeSelection.MODE.WORKER
-	end
+	local result = nil
 
+	-- call the original function to do get the AI Steering State
+    if type(superFunc) == "function" then
+        result = superFunc(self)
+		CourseplayGpsExtension.PrintModLog(4, "getAIModeSelection: %s", result)
+    end
+
+    if result == nil then
+        result = AIModeSelection.MODE.WORKER
+    end
+	
 	if spec.GpsActiveAvailable then
         result = AIModeSelection.MODE.STEERING_ASSIST
 	end

@@ -74,7 +74,8 @@ function RegisterSpecialization:addSpecializations()
 			return searchedSpecializationsString;
 		end;
 
-		printDebug("specializationName =  " .. specializationName .. " specializationClassName " .. specializationClassName .. " specializationFilename = " .. specializationFilename .. " searchedSpecializations = " .. getSearchedSpecializations(searchedSpecializations), 1, true);
+		printDebug("specializationName =  " .. specializationName .. " specializationClassName " .. specializationClassName .. 
+					" specializationFilename = " .. specializationFilename .. " searchedSpecializations = " .. getSearchedSpecializations(searchedSpecializations), 1, true);
 
 		if specializationName ~= ""
 			and specializationClassName ~= ""
